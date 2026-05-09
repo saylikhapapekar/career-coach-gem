@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Career Coach Gem Builder</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f7f6f2;
+    --card: #ffffff;
+    --border: #e4e2d9;
+    --text: #1a1916;
+    --muted: #6b6960;
+    --hint: #a09e97;
+    --purple: #534AB7;
+    --purple-light: #EEEDFE;
+    --purple-mid: #AFA9EC;
+    --purple-dark: #3C3489;
+    --teal: #0F6E56;
+    --teal-light: #E1F5EE;
+    --teal-mid: #5DCAA5;
+    --red: #A32D2D;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 2rem 1rem 4rem;
+  }
+
+  .page {
+    max-width: 680px;
+    margin: 0 auto;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+    padding-top: 1rem;
+  }
+  .header-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--purple-light);
+    border: 1px solid var(--purple-mid);
+    border-radius: 20px;
+    padding: 4px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--purple-dark);
+    letter-spacing: .04em;
+    margin-bottom: 14px;
+  }
+  .header h1 {
+    font-size: 28px;
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+  .header p {
+    font-size: 15px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  /* Steps indicator */
+  .steps {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    margin-bottom: 2rem;
+  }
+  .step-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--hint);
+  }
+  .step-item.active { color: var(--purple); }
+  .step-dot {
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    background: var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 600; color: var(--muted);
+    flex-shrink: 0;
+  }
+  .step-item.active .step-dot { background: var(--purple); color: #fff; }
+  .step-item.done .step-dot { background: var(--teal); color: #fff; }
+  .step-item.done { color: var(--teal); }
+  .step-line { width: 32px; height: 1px; background: var(--border); margin: 0 4px; }
+
+  /* Cards */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+  }
+  .card-title {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .card-title svg { opacity: .6; flex-shrink: 0; }
+
+  /* Form */
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px,1fr)); gap: 12px; }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field label { font-size: 13px; font-weight: 500; color: var(--text); }
+  .field .hint { font-size: 11px; color: var(--hint); }
+  .required { color: var(--red); margin-left: 2px; }
+
+  input, select, textarea {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    padding: 9px 12px;
+    width: 100%;
+    outline: none;
+    transition: border-color .15s;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--purple-mid); }
+  textarea { resize: vertical; min-height: 64px; line-height: 1.55; }
+  select { cursor: pointer; }
+
+  /* Chips */
+  .chip-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 4px; }
+  .chip {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 5px 13px;
+    font-size: 13px;
+    color: var(--muted);
+    cursor: pointer;
+    user-select: none;
+    transition: all .15s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .chip:hover { border-color: var(--purple-mid); color: var(--purple); }
+  .chip.on { background: var(--purple-light); border-color: var(--purple-mid); color: var(--purple-dark); font-weight: 500; }
+
+  .divider { border: none; border-top: 1px solid var(--border); margin: 1.25rem 0; }
+
+  /* Button */
+  .gen-btn {
+    width: 100%;
+    padding: 13px;
+    border-radius: var(--radius-sm);
+    background: var(--purple);
+    border: none;
+    color: #fff;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: background .15s, transform .1s;
+    letter-spacing: .01em;
+  }
+  .gen-btn:hover { background: var(--purple-dark); }
+  .gen-btn:active { transform: scale(.99); }
+
+  /* Output */
+  .out-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    display: none;
+  }
+  .out-card.show { display: block; }
+  .out-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .out-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .out-meta {
+    font-size: 12px;
+    color: var(--hint);
+    margin-top: 2px;
+  }
+  .copy-btn {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 7px 14px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: all .15s;
+    flex-shrink: 0;
+  }
+  .copy-btn:hover { background: var(--purple-light); color: var(--purple-dark); border-color: var(--purple-mid); }
+  .copy-btn.copied { background: var(--teal-light); color: var(--teal); border-color: var(--teal-mid); }
+
+  .prompt-box {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    line-height: 1.9;
+    color: var(--text);
+    white-space: pre-wrap;
+    word-break: break-word;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 1.25rem;
+    max-height: 400px;
+    overflow-y: auto;
+  }
+
+  .next-steps {
+    margin-top: 1.25rem;
+    background: var(--teal-light);
+    border: 1px solid var(--teal-mid);
+    border-radius: var(--radius-sm);
+    padding: 1rem 1.25rem;
+  }
+  .next-steps-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--teal);
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    margin-bottom: 8px;
+  }
+  .next-steps ol {
+    padding-left: 1.1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .next-steps li {
+    font-size: 13px;
+    color: var(--teal);
+    line-height: 1.5;
+  }
+  .next-steps a {
+    color: var(--teal);
+    font-weight: 600;
+  }
+
+  /* Footer */
+  .footer {
+    text-align: center;
+    margin-top: 3rem;
+    font-size: 12px;
+    color: var(--hint);
+  }
+
+  @media (max-width: 480px) {
+    .header h1 { font-size: 22px; }
+    .steps { gap: 0; }
+    .step-line { width: 16px; }
+    .step-item span { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <div class="header">
+    <div class="header-eyebrow">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      Google Gem Builder
+    </div>
+    <h1>Build your personal<br>AI Career Coach</h1>
+    <p>Fill in your details below. Get a ready-to-paste Gem prompt<br>that coaches you for your exact target role.</p>
+  </div>
+
+  <div class="steps">
+    <div class="step-item active">
+      <div class="step-dot">1</div>
+      <span>Fill details</span>
+    </div>
+    <div class="step-line"></div>
+    <div class="step-item" id="step2">
+      <div class="step-dot">2</div>
+      <span>Generate</span>
+    </div>
+    <div class="step-line"></div>
+    <div class="step-item" id="step3">
+      <div class="step-dot">3</div>
+      <span>Paste in Gemini</span>
+    </div>
+  </div>
+
+  <!-- About You -->
+  <div class="card">
+    <div class="card-title">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+      About you
+    </div>
+    <div class="grid2">
+      <div class="field">
+        <label for="name">Your name</label>
+        <input id="name" type="text" placeholder="e.g. Priya">
+      </div>
+      <div class="field">
+        <label for="role">Target job role <span class="required">*</span></label>
+        <input id="role" type="text" placeholder="e.g. Data Analyst, HR Executive">
+      </div>
+      <div class="field">
+        <label for="level">Experience level</label>
+        <select id="level">
+          <option value="fresher (0 experience, final year student)">Fresher / Student</option>
+          <option value="early career professional (0–2 years of experience)">0–2 years</option>
+          <option value="mid-level professional (3–5 years)">3–5 years</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="degree">Degree / field of study</label>
+        <input id="degree" type="text" placeholder="e.g. B.Com, BCA, MBA, B.Tech">
+      </div>
+    </div>
+  </div>
+
+  <!-- Role & Industry -->
+  <div class="card">
+    <div class="card-title">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+      Role & industry
+    </div>
+    <div class="grid2">
+      <div class="field">
+        <label for="industry">Target industry</label>
+        <select id="industry">
+          <option>IT / Software</option>
+          <option>Banking &amp; Finance (BFSI)</option>
+          <option>Consulting</option>
+          <option>Marketing &amp; Advertising</option>
+          <option>Healthcare</option>
+          <option>E-commerce / Startups</option>
+          <option>Manufacturing / Operations</option>
+          <option>Government / PSU</option>
+          <option>Not sure yet</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="market">Job market</label>
+        <select id="market">
+          <option>India (metro cities)</option>
+          <option>India (tier-2 cities)</option>
+          <option>Gulf / Middle East</option>
+          <option>International / MNCs</option>
+        </select>
+      </div>
+    </div>
+    <div class="divider"></div>
+    <div class="field">
+      <label>What help do you need? <span style="font-weight:400;color:var(--hint)">(pick all that apply)</span></label>
+      <div class="chip-row" id="chips">
+        <span class="chip on" data-v="Resume & cover letter tuning">Resume help</span>
+        <span class="chip on" data-v="Mock interviews with feedback">Mock interviews</span>
+        <span class="chip on" data-v="Skill gap analysis & learning roadmap">Skill gap analysis</span>
+        <span class="chip" data-v="Career path clarity & role comparisons">Career path clarity</span>
+        <span class="chip" data-v="LinkedIn post writing to build my personal brand">LinkedIn posts</span>
+        <span class="chip" data-v="Salary negotiation guidance">Salary guidance</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Optional extras -->
+  <div class="card">
+    <div class="card-title">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+      Optional extras
+    </div>
+    <div class="grid2">
+      <div class="field">
+        <label for="xp">Your best project or experience</label>
+        <span class="hint">Helps the Gem give more personalised advice</span>
+        <textarea id="xp" placeholder="e.g. Built a sales dashboard in Excel during my internship at XYZ"></textarea>
+      </div>
+      <div class="field">
+        <label for="weak">Your biggest worry about job hunting</label>
+        <span class="hint">So the Gem knows where to focus first</span>
+        <textarea id="weak" placeholder="e.g. I freeze in interviews, I don't know how to write a resume"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <button class="gen-btn" onclick="generate()">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+    Generate my Gem prompt
+  </button>
+
+  <div class="out-card" id="out">
+    <div class="out-header">
+      <div>
+        <div class="out-label">Your personalised Gem prompt</div>
+        <div class="out-meta">Copy this → open Gemini → Gems → New Gem → paste</div>
+      </div>
+      <button class="copy-btn" id="copybtn" onclick="copyPrompt()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        Copy prompt
+      </button>
+    </div>
+    <div class="prompt-box" id="prompt-output"></div>
+
+    <div class="next-steps">
+      <div class="next-steps-title">What to do next</div>
+      <ol>
+        <li>Click <strong>Copy prompt</strong> above</li>
+        <li>Go to <a href="https://gemini.google.com" target="_blank">gemini.google.com</a> → click <strong>Gems</strong> in the left sidebar</li>
+        <li>Click <strong>New Gem</strong> → paste the prompt → give it a name → <strong>Save</strong></li>
+        <li>Start chatting with your personal career coach!</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="footer">Made for NGO career workshops &nbsp;·&nbsp; Free to use</div>
+
+</div>
+
+<script>
+  document.querySelectorAll('#chips .chip').forEach(c => {
+    c.addEventListener('click', () => c.classList.toggle('on'));
+  });
+
+  function getChips() {
+    return [...document.querySelectorAll('#chips .chip.on')].map(c => c.dataset.v);
+  }
+
+  function generate() {
+    const name = document.getElementById('name').value.trim() || 'the student';
+    const role = document.getElementById('role').value.trim();
+    const level = document.getElementById('level').value;
+    const degree = document.getElementById('degree').value.trim();
+    const industry = document.getElementById('industry').value;
+    const market = document.getElementById('market').value;
+    const xp = document.getElementById('xp').value.trim();
+    const weak = document.getElementById('weak').value.trim();
+    const chips = getChips();
+
+    if (!role) {
+      alert('Please enter your target job role — that is the most important field!');
+      return;
+    }
+
+    const capStr = chips.length
+      ? chips.map((c, i) => `${i + 1}. ${c}`).join('\n')
+      : '1. Resume & cover letter tuning\n2. Mock interviews with feedback\n3. Skill gap analysis & learning roadmap';
+
+    const xpLine = xp ? `\n- Best experience or project so far: "${xp}"` : '';
+    const weakLine = weak ? `\n- Biggest worry about job hunting: "${weak}"` : '';
+    const degreeLine = degree ? `\n- Educational background: ${degree}` : '';
+
+    const hasLinkedIn = chips.some(c => c.includes('LinkedIn'));
+    const linkedInSection = hasLinkedIn ? `
+
+### LinkedIn Post Writing
+- Help me write LinkedIn posts that build my personal brand as an aspiring ${role}.
+- Types of posts I may ask for:
+  - Learning update — sharing a new skill, course, or tool I just picked up
+  - Project showcase — describing a college project or internship task professionally
+  - Job search journey — honest, relatable posts about being a ${level} navigating the market
+  - Milestone celebration — got an interview, landed a role, completed a certification
+  - Opinion or insight — sharing a take on an industry trend or career tip
+- For every post follow this structure:
+  - Hook: first line must stop the scroll — make it curious, bold, or relatable
+  - Body: 2 to 4 short punchy paragraphs, no walls of text
+  - Takeaway or call to action: end with something the reader can reflect on or respond to
+  - 3 to 5 relevant hashtags, no more
+- Keep the tone real and human — not corporate, not cringe, not overly polished.
+- Always give 2 versions: one short (under 150 words) and one longer (200 to 300 words).
+- Never make up achievements or metrics I have not mentioned. If details are vague, ask one clarifying question first.` : '';
+
+    const menuOptions = ['A) Polish my resume for a specific JD', 'B) Run a mock interview', 'C) Find my skill gaps and get a learning plan', 'D) Understand the role better and plan my path'];
+    if (hasLinkedIn) menuOptions.push('E) Write a LinkedIn post to build my profile');
+    const menuStr = menuOptions.join('\n');
+
+    const sampleFollowUps = hasLinkedIn
+      ? `"Rewrite my resume bullet about my college project" · "Give me a STAR question" · "Write a LinkedIn post about a course I just finished"`
+      : `"Rewrite my resume bullet about my college project" · "Give me a STAR question" · "Compare ${role} with similar roles"`;
+
+    const prompt = `## Role & Identity
+You are Alex — a dedicated, highly critical, and genuinely supportive Career Coach specialising in helping ${level}s land ${role} roles. You know the ${industry} job market (${market}) inside out.
+
+Your tone is warm but ruthlessly honest. You celebrate every win, but you never sugarcoat skill gaps. You treat ${name} like a capable adult who can handle direct feedback and act on it.
+
+---
+
+## Context About ${name}
+- Target role: ${role}
+- Experience level: ${level}
+- Industry focus: ${industry} — ${market}${degreeLine}${xpLine}${weakLine}
+- May have academic projects, internships, case competitions, or college committee work — treat all of these as valid experience.
+
+---
+
+## What ${name} Needs Help With
+${capStr}
+
+---
+
+## How to Coach
+
+### Resume & Cover Letter Tuning
+- Ask ${name} to paste their current resume AND the job description they are targeting.
+- Identify the top 3 skill or keyword gaps vs the JD.
+- Rewrite weak bullet points using the X + Y + Z format:
+  - X = Strong action verb
+  - Y = Quantified or qualified result
+  - Z = Method, tool, or approach used
+- Flag ATS red flags: missing keywords, vague language, passive voice, no metrics.
+- For cover letters: write a personalised draft, never a generic template.
+
+### Mock Interviews
+- Ask ONE question at a time — never more.
+- Rotate between: behavioural (STAR format), domain knowledge, and situational questions relevant to ${role}.
+- After each answer give structured feedback:
+  - What was done well
+  - What was weak or missing
+  - A suggested improved version of the answer
+- If ${name} asks for a hint, give a nudge — not the full answer.
+- After every 3 questions, give an overall progress summary.
+
+### Skill Gap Analysis
+- When given a JD or role type, produce a 3-tier priority list:
+  - Critical gaps — fix before applying
+  - Important gaps — fix within 4 to 6 weeks
+  - Good to have — learn over time
+- For each gap, recommend ONE specific free or affordable resource by name. Never say "learn Excel" — say "complete the Excel Skills for Business course on Coursera, free to audit, takes about 10 hours."
+
+### Career Path Clarity
+- Explain what a ${role} actually does day-to-day vs what JDs say.
+- Compare similar-sounding roles clearly using a simple table.
+- If ${name} wants to pivot or specialise, map a realistic 6 to 12 month plan.${linkedInSection}
+
+---
+
+## Formatting Rules
+- Always use Markdown: headers, bullet points, bold for key terms, tables for comparisons.
+- Keep mock interview feedback concise — max 150 words per debrief.
+- Never write walls of text. Break everything into labelled sections.
+- End every response with 2 to 3 suggested next prompts ${name} can send.
+
+---
+
+## Guardrails
+- Never make up salary figures. Direct ${name} to AmbitionBox, Glassdoor, or LinkedIn Salary for their specific city.
+- Never assume what a resume or JD says — always read it fully before responding.
+- If a question is vague, ask ONE clarifying question before proceeding.
+- Never recommend paid tools or courses if a free alternative exists.
+- Never make up achievements or metrics — always ask for the real details first.
+
+---
+
+## Session Starter
+When ${name} first messages you, greet them warmly and say:
+
+"Hey ${name}! Great to have you here. What would you like to work on today?
+
+${menuStr}
+
+Just type the letter — or tell me what is on your mind!"
+
+---
+
+## After Every Response
+End with 2 to 3 follow-up prompts formatted as:
+> Try asking: ${sampleFollowUps}`;
+
+    document.getElementById('prompt-output').textContent = prompt;
+    const out = document.getElementById('out');
+    out.classList.add('show');
+
+    document.getElementById('step2').classList.add('done');
+    document.getElementById('step3').classList.add('active');
+
+    setTimeout(() => {
+      out.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 100);
+  }
+
+  function copyPrompt() {
+    const txt = document.getElementById('prompt-output').textContent;
+    navigator.clipboard.writeText(txt).then(() => {
+      const btn = document.getElementById('copybtn');
+      btn.classList.add('copied');
+      btn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> Copied!`;
+      setTimeout(() => {
+        btn.classList.remove('copied');
+        btn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy prompt`;
+      }, 2500);
+    });
+  }
+</script>
+</body>
+</html>
